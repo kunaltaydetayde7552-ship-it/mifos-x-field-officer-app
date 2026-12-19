@@ -61,6 +61,22 @@ class HomeScreenUiTest {
     private val actions = mutableListOf<HomeAction>()
     private val targets = mutableListOf<HomeNavigation>()
 
+    @Test
+    fun missingDueTextDoesNotAttemptNegativeTake() {
+        assertEquals(
+            DueTextParts(before = "still loading", amount = "", after = ""),
+            splitDueText(dueText = "still loading", due = "MX${'$'}4,480"),
+        )
+    }
+
+    @Test
+    fun matchingDueTextKeepsAmountSeparateForHighlighting() {
+        assertEquals(
+            DueTextParts(before = "MX${'$'}", amount = "4,480", after = " due"),
+            splitDueText(dueText = "MX${'$'}4,480 due", due = "4,480"),
+        )
+    }
+
     private fun screen(state: HomeState, width: WindowWidth = WindowWidth.Compact) = @Composable {
         AdaptivePreview(width = 412.dp, height = 768.dp) {
             KptTheme(darkTheme = false) {

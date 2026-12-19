@@ -290,12 +290,14 @@ private fun DayLine(greeting: HomeGreeting) {
             when {
                 dueText != null && due != null -> {
                     append(SEPARATOR)
-                    val at = dueText.indexOf(due)
-                    append(dueText.take(at))
-                    withStyle(amountStyle) {
-                        append(due)
+                    val parts = splitDueText(dueText, due)
+                    append(parts.before)
+                    if (parts.amount.isNotEmpty()) {
+                        withStyle(amountStyle) {
+                            append(parts.amount)
+                        }
                     }
-                    append(dueText.drop(at + due.length))
+                    append(parts.after)
                 }
                 greeting.meetingsToday == 0 -> append(SEPARATOR + none)
             }
@@ -303,6 +305,21 @@ private fun DayLine(greeting: HomeGreeting) {
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+}
+
+internal data class DueTextParts(val before: String, val amount: String, val after: String)
+
+internal fun splitDueText(dueText: String, due: String): DueTextParts {
+    val at = dueText.indexOf(due)
+    return if (at < 0) {
+        DueTextParts(before = dueText, amount = "", after = "")
+    } else {
+        DueTextParts(
+            before = dueText.take(at),
+            amount = due,
+            after = dueText.drop(at + due.length),
+        )
+    }
 }
 
 /**
